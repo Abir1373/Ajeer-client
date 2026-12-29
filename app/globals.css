@@ -1,26 +1,125 @@
 @import "tailwindcss";
+@plugin "daisyui";
 
 :root {
+  color-scheme: light;
+
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #090909;
+
+  --color-background: #ffffff;
+  --color-foreground: #090909;
+}
+
+/* Force a light-only DaisyUI theme */
+@plugin "daisyui/theme" {
+  name: "light";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-base-100: #ffffff;
+  --color-base-200: #f8f8f8;
+  --color-base-300: #eeeeee;
+  --color-base-content: #090909;
+
+  --color-primary: #ffb900;
+  --color-primary-content: #090909;
+
+  --color-secondary: #f3f4f6;
+  --color-secondary-content: #090909;
+
+  --color-accent: #ffb900;
+  --color-accent-content: #090909;
+
+  --color-neutral: #f3f4f6;
+  --color-neutral-content: #090909;
+
+  --color-info: #0ea5e9;
+  --color-success: #16a34a;
+  --color-warning: #f59e0b;
+  --color-error: #dc2626;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: FrutigerArabic, "Frutiger LT Arabic", sans-serif;
+  --font-mono: monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: light;
+  background: #ffffff;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #ffffff;
+  color: #090909;
+  font-family: FrutigerArabic, "Frutiger LT Arabic", sans-serif;
+  min-height: 100vh;
+}
+
+.permit-arabic {
+  direction: rtl;
+  font-family: FrutigerArabic, "Frutiger LT Arabic", sans-serif;
+}
+
+.permit-arabic table {
+  direction: rtl;
+}
+
+.permit-arabic tbody th {
+  text-align: right;
+}
+
+.permit-arabic tbody tr.verification-table__section th {
+  text-align: center;
+}
+
+.permit-arabic tbody td,
+.permit-arabic thead th {
+  text-align: center;
+}
+
+.verification-title {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.verification-result {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.verification-result-sub {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.verification-copy {
+  font-size: 18px;
+  line-height: 1.9;
+}
+
+.verification-table th,
+.verification-table td {
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.verification-table__section th,
+.verification-section-title {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.verification-label-sub {
+  font-size: 12px;
+}
+
+.verification-action-btn {
+  font-size: 15px;
+  font-weight: 700;
 }
