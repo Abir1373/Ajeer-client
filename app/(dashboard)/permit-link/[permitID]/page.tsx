@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { QRCodeCanvas } from "qrcode.react";
 import { useLanguage } from "@/app/providers/LanguageProvider";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const SITE_URL = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
 
 function PermitShareContent() {
   const { permitID } = useParams<{ permitID: string }>();

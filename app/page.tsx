@@ -1,221 +1,187 @@
 "use client";
 
-import { useForm } from "react-hook-form";
-import Swal from "sweetalert2";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { T, useLanguage } from "./providers/LanguageProvider";
+import { authClient } from "@/app/lib/auth-client";
 
-type PermitForm = {
-  permitNumber: string;
-  permitType: string;
-  status: string;
-  startDate: string;
-  endDate: string;
-  workerName: string;
-  iqamaNumber: string;
-  nationality: string;
-  profession: string;
-  gender: string;
-  birthDate: string;
-  companyNumber: string;
-  companyName: string;
-};
-
-const inputClass =
-  "mt-1 h-[38px] w-full rounded-md border border-slate-300 bg-white px-3 text-left text-sm text-slate-900 outline-none [color-scheme:light] focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20";
-const labelClass = "block text-left text-sm text-slate-900";
-const sectionClass =
-  "mb-5 bg-[#198754] px-4 py-3 text-left text-base font-bold text-white";
-
-export default function Home() {
+export default function HomePage() {
   const router = useRouter();
-  const { locale } = useLanguage();
-  const isAr = locale === "ar";
-  const [createdPermitID, setCreatedPermitID] = useState<string | null>(null);
+  const { data: session, isPending } = authClient.useSession();
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState("");
 
-  const { register, handleSubmit } = useForm<PermitForm>({
-    defaultValues: { status: "Valid", gender: "Male" },
-  });
+  useEffect(() => {
+    if (!isPending && !session) router.replace("/login");
+  }, [isPending, session, router]);
 
-  const onSubmit = async (values: PermitForm) => {
-    const bytes = crypto.getRandomValues(new Uint8Array(48));
-    const base64 = btoa(String.fromCharCode(...bytes));
-    const permitID = base64
-      .replace(/\+/g, "-")
-      .replace(/\//g, "_")
-      .replace(/=+$/g, "");
+  const handleSignOut = async () => {
+    setIsSigningOut(true);
+    setSignOutError("");
 
     try {
-      const res = await fetch("/api/permits", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, permitID }),
-      });
-
-      if (!res.ok) {
-        const errorData = (await res.json().catch(() => null)) as {
-          message?: string;
-        } | null;
-        await Swal.fire(
-          isAr ? "خطأ" : "Error",
-          isAr
-            ? "تعذّر حفظ التصريح."
-            : (errorData?.message ?? "Could not save the permit."),
-          "error",
+      const { error } = await authClient.signOut();
+      if (error) {
+        setSignOutError(
+          error.message || "Could not sign out. Please try again.",
         );
         return;
       }
-
-      setCreatedPermitID(permitID);
-      await Swal.fire(
-        isAr ? "تم بنجاح!" : "Success!",
-        isAr ? "تمت إضافة التصريح بنجاح." : "Permit added successfully.",
-        "success",
-      );
+      router.replace("/login");
+      router.refresh();
     } catch {
-      await Swal.fire(
-        isAr ? "خطأ" : "Error",
-        isAr
-          ? "تعذّر الاتصال بالخادم. يرجى المحاولة مرة أخرى."
-          : "Could not connect to the server. Please try again.",
-        "error",
-      );
+      setSignOutError("Could not sign out. Please try again.");
+    } finally {
+      setIsSigningOut(false);
     }
   };
 
+  if (isPending || !session) {
+    return (
+      <main className="grid min-h-screen place-items-center bg-[#f6f8f6] px-6">
+        <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
+          <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-600" />
+          <p className="text-sm text-slate-600">Checking your session…</p>
+        </div>
+      </main>
+    );
+  }
+
+  const displayName = session.user.name?.trim() || "there";
+  const initials =
+    session.user.name
+      ?.trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join("")
+      .toUpperCase() || "A";
+
   return (
-    <main
-      lang={locale}
-      dir="ltr"
-      className="min-h-screen border-t-2 border-slate-700 bg-[#f4f5f7] px-4 py-8 text-left [color-scheme:light] sm:px-6"
-    >
-      <div className="mx-auto w-full max-w-7xl overflow-hidden rounded-xl border border-slate-300 bg-white shadow-lg">
-        <header className="bg-[#198754] px-4 py-3 text-left text-white">
-          <h1 className="text-[27px] font-semibold">
-            <T en="Add Permit" ar="إضافة تصريح" />
-          </h1>
+    <main className="relative min-h-screen overflow-hidden bg-[#f6f8f6] text-slate-900">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-40 -top-48 h-[520px] w-[520px] rounded-full bg-emerald-100/70 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-64 -left-32 h-[480px] w-[480px] rounded-full bg-sky-100/50 blur-3xl"
+      />
+
+      <div className="relative mx-auto max-w-6xl px-5 py-6 sm:px-8 sm:py-9">
+        <header className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#123b34] text-sm font-bold text-white shadow-sm">
+              A
+            </div>
+            <div>
+              <p className="text-sm font-extrabold tracking-[0.14em]">AZIR</p>
+              <p className="text-xs text-slate-500">Record management</p>
+            </div>
+          </div>
+
+          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/80 px-3.5 py-2 text-xs font-medium text-emerald-800 shadow-sm">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            Secure workspace
+          </div>
         </header>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 p-4">
-          <section>
-            <h2 className={sectionClass}>
-              <T en="Permit Information" ar="بيانات التصريح" />
-            </h2>
-            <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-6">
-              <label className={`${labelClass} sm:col-span-3`}>
-                <T en="Permit Number" ar="رقم التصريح" />
-                <input {...register("permitNumber")} className={inputClass} />
-              </label>
-              <label className={`${labelClass} sm:col-span-3`}>
-                <T en="Permit Type" ar="نوع التصريح" />
-                <input {...register("permitType")} className={inputClass} />
-              </label>
-              <label className={`${labelClass} sm:col-span-2`}>
-                <T en="Status" ar="الحالة" />
-                <select {...register("status")} className={inputClass}>
-                  <option value="Valid">{isAr ? "ساري" : "Valid"}</option>
-                  <option value="Expired">{isAr ? "منتهي" : "Expired"}</option>
-                  <option value="Cancelled">
-                    {isAr ? "ملغي" : "Cancelled"}
-                  </option>
-                </select>
-              </label>
-              <label className={`${labelClass} sm:col-span-2`}>
-                <T en="Start Date" ar="تاريخ بداية التصريح" />
-                <input
-                  {...register("startDate")}
-                  type="date"
-                  className={inputClass}
-                />
-              </label>
-              <label className={`${labelClass} sm:col-span-2`}>
-                <T en="End Date" ar="تاريخ انتهاء التصريح" />
-                <input
-                  {...register("endDate")}
-                  type="date"
-                  className={inputClass}
-                />
-              </label>
+        <section className="mt-10 overflow-hidden rounded-[28px] border border-slate-200/80 bg-white shadow-[0_24px_70px_-44px_rgba(15,23,42,0.35)] sm:mt-14">
+          <div className="grid lg:grid-cols-[1.35fr_0.85fr]">
+            <div className="px-6 py-10 sm:px-10 sm:py-14 lg:px-14 lg:py-16">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">
+                Your workspace
+              </p>
+              <h1 className="mt-4 max-w-xl text-3xl font-semibold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
+                Welcome, {displayName}.
+              </h1>
+              <p className="mt-4 max-w-lg text-sm leading-7 text-slate-600 sm:text-base">
+                You’re signed in and ready to continue. Your records and
+                workspace tools are one step away.
+              </p>
+
+              <button
+                type="button"
+                onClick={() => router.push("/Overview")}
+                className="mt-8 inline-flex h-12 items-center justify-center gap-3 rounded-xl bg-[#123b34] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#194d43] focus:outline-none focus:ring-4 focus:ring-emerald-900/10"
+              >
+                Open dashboard
+                <span aria-hidden="true">→</span>
+              </button>
+
+              <div className="mt-10 border-t border-slate-100 pt-7">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+                  Signed in as
+                </p>
+                <div className="mt-4 flex items-center gap-3">
+                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-emerald-50 text-sm font-bold text-emerald-800 ring-1 ring-emerald-100">
+                    {initials}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-slate-800">
+                      {session.user.name || "Account"}
+                    </p>
+                    <p className="truncate text-sm text-slate-500">
+                      {session.user.email}
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
-          </section>
 
-          <section>
-            <h2 className={sectionClass}>
-              <T en="Worker Information" ar="بيانات العامل" />
-            </h2>
-            <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-6">
-              <label className={`${labelClass} sm:col-span-3`}>
-                <T en="Worker Name" ar="اسم العامل" />
-                <input {...register("workerName")} className={inputClass} />
-              </label>
-              <label className={`${labelClass} sm:col-span-3`}>
-                <T en="Iqama Number" ar="رقم الهوية / الإقامة" />
-                <input {...register("iqamaNumber")} className={inputClass} />
-              </label>
-              <label className={`${labelClass} sm:col-span-2`}>
-                <T en="Nationality" ar="الجنسية" />
-                <input {...register("nationality")} className={inputClass} />
-              </label>
-              <label className={`${labelClass} sm:col-span-2`}>
-                <T en="Profession" ar="المهنة" />
-                <input {...register("profession")} className={inputClass} />
-              </label>
-              <label className={`${labelClass} sm:col-span-2`}>
-                <T en="Gender" ar="الجنس" />
-                <select {...register("gender")} className={inputClass}>
-                  <option value="Male">{isAr ? "ذكر" : "Male"}</option>
-                  <option value="Female">{isAr ? "أنثى" : "Female"}</option>
-                </select>
-              </label>
-              <label className={`${labelClass} sm:col-span-3`}>
-                <T en="Birth Date" ar="تاريخ الميلاد" />
-                <input
-                  {...register("birthDate")}
-                  type="date"
-                  className={inputClass}
-                />
-              </label>
-            </div>
-          </section>
+            <aside className="relative flex min-h-[260px] flex-col justify-between overflow-hidden bg-gradient-to-br from-[#123b34] via-[#174d43] to-[#1f6b57] p-7 text-white sm:p-10 lg:min-h-full lg:p-12">
+              <div
+                aria-hidden="true"
+                className="absolute -right-16 -top-16 h-64 w-64 rounded-full border border-white/10"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute -right-5 -top-5 h-44 w-44 rounded-full border border-white/10"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-white/[0.04]"
+              />
 
-          <section>
-            <h2 className={sectionClass}>
-              <T en="Company Information" ar="بيانات المنشأة" />
-            </h2>
-            <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-6">
-              <label className={`${labelClass} sm:col-span-3`}>
-                <T en="Company Number" ar="رقم المنشأة" />
-                <input {...register("companyNumber")} className={inputClass} />
-              </label>
-              <label className={`${labelClass} sm:col-span-3`}>
-                <T en="Company Name" ar="اسم المنشأة" />
-                <input {...register("companyName")} className={inputClass} />
-              </label>
-            </div>
-          </section>
+              <div className="relative">
+                <div className="grid h-12 w-12 place-items-center rounded-2xl border border-white/15 bg-white/10 text-xl">
+                  ✦
+                </div>
+                <h2 className="mt-8 max-w-xs text-2xl font-semibold leading-snug">
+                  Everything you need, in one place.
+                </h2>
+                <p className="mt-3 max-w-xs text-sm leading-6 text-emerald-50/75">
+                  Keep your work organized and pick up where you left off.
+                </p>
+              </div>
 
-          <button
-            type="submit"
-            className="verification-action-btn h-[50px] w-full rounded-md bg-[#198754] px-4 text-white hover:bg-[#157347] focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:ring-offset-2"
-          >
-            <T en="Save Permit" ar="حفظ التصريح" />
-          </button>
+              <div className="relative mt-10 flex items-center justify-between border-t border-white/15 pt-5">
+                <span className="text-xs text-emerald-50/70">
+                  AJIR WORKSPACE
+                </span>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  disabled={isSigningOut}
+                  className="rounded-lg px-3 py-2 text-xs font-medium text-white/80 transition hover:bg-white/10 hover:text-white disabled:opacity-60"
+                >
+                  {isSigningOut ? "Signing out…" : "Sign out"}
+                </button>
+              </div>
+              {signOutError && (
+                <p
+                  role="alert"
+                  className="relative mt-3 rounded-lg bg-white/10 px-3 py-2 text-xs text-white"
+                >
+                  {signOutError}
+                </p>
+              )}
+            </aside>
+          </div>
+        </section>
 
-          {createdPermitID && (
-            <button
-              type="button"
-              onClick={() =>
-                router.push(
-                  `/permit-link/${encodeURIComponent(createdPermitID)}`,
-                )
-              }
-              className="verification-action-btn btn btn-outline btn-success w-full"
-            >
-              <T en="Generate Link" ar="إنشاء رابط" />
-            </button>
-          )}
-        </form>
+        <p className="mt-6 text-center text-xs text-slate-400">
+          Ajeer record management · Secure access
+        </p>
       </div>
     </main>
   );

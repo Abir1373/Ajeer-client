@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+import { authClient } from "@/app/lib/auth-client";
 
 type RegisterFormValues = {
   name: string;
@@ -15,15 +17,18 @@ type RegisterFormValues = {
 
 const inputClass =
   "h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:ring-4 focus:ring-slate-900/5";
+const errorClass = "mt-1.5 text-xs text-rose-600";
 
 export default function RegisterPage() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [serverError, setServerError] = useState("");
   const {
     register,
     handleSubmit,
     watch,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<RegisterFormValues>({
     defaultValues: {
       name: "",
@@ -34,15 +39,32 @@ export default function RegisterPage() {
       confirmPassword: "",
     },
   });
-
   const password = watch("password");
 
-  const onSubmit = (values: RegisterFormValues) => {
-    // Replace with your account-creation request.
-    console.log("Register form submitted:", values);
-  };
+  const onSubmit = async (values: RegisterFormValues) => {
+    setServerError("");
 
-  const errorClass = "mt-1.5 text-xs text-rose-600";
+    try {
+      const { error } = await authClient.signUp.email({
+        name: values.name.trim(),
+        email: values.email.trim(),
+        password: values.password,
+        phone: values.phone.trim(),
+        location: values.location.trim(),
+        callbackURL: "/Overview",
+      });
+
+      if (error) {
+        setServerError(error.message || "Unable to create your account.");
+        return;
+      }
+
+      router.replace("/Overview");
+      router.refresh();
+    } catch {
+      setServerError("Could not reach the registration service. Try again.");
+    }
+  };
 
   return (
     <div>
@@ -58,7 +80,7 @@ export default function RegisterPage() {
         </div>
       </div>
 
-      <div className="mb-6 space-y-1.5">
+      <div className="mb-5 space-y-1.5">
         <p className="text-sm font-medium text-slate-500">
           Create your account
         </p>
@@ -66,11 +88,15 @@ export default function RegisterPage() {
           Get started with Ajir
         </h1>
         <p className="text-sm leading-6 text-slate-500">
-          Add your details to set up your workspace account.
+          Add your details to create your account.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
+        className="space-y-3.5"
+      >
         <div>
           <label
             htmlFor="name"
@@ -82,11 +108,9 @@ export default function RegisterPage() {
             id="name"
             autoComplete="name"
             placeholder="Your full name"
-            aria-invalid={Boolean(errors.name)}
-            aria-describedby={errors.name ? "name-error" : undefined}
             className={`${inputClass} ${errors.name ? "border-rose-400" : ""}`}
             {...register("name", {
-              required: "Please enter your name.",
+              required: "Enter your name.",
               minLength: {
                 value: 2,
                 message: "Name must be at least 2 characters.",
@@ -94,13 +118,13 @@ export default function RegisterPage() {
             })}
           />
           {errors.name && (
-            <p id="name-error" role="alert" className={errorClass}>
+            <p role="alert" className={errorClass}>
               {errors.name.message}
             </p>
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label
               htmlFor="phone"
@@ -113,11 +137,9 @@ export default function RegisterPage() {
               type="tel"
               autoComplete="tel"
               placeholder="+966 5X XXX XXXX"
-              aria-invalid={Boolean(errors.phone)}
-              aria-describedby={errors.phone ? "phone-error" : undefined}
               className={`${inputClass} ${errors.phone ? "border-rose-400" : ""}`}
               {...register("phone", {
-                required: "Please enter your phone number.",
+                required: "Enter your phone number.",
                 pattern: {
                   value: /^\+?[0-9\s()-]{7,20}$/,
                   message: "Enter a valid phone number.",
@@ -125,12 +147,11 @@ export default function RegisterPage() {
               })}
             />
             {errors.phone && (
-              <p id="phone-error" role="alert" className={errorClass}>
+              <p role="alert" className={errorClass}>
                 {errors.phone.message}
               </p>
             )}
           </div>
-
           <div>
             <label
               htmlFor="location"
@@ -142,15 +163,11 @@ export default function RegisterPage() {
               id="location"
               autoComplete="address-level2"
               placeholder="City or region"
-              aria-invalid={Boolean(errors.location)}
-              aria-describedby={errors.location ? "location-error" : undefined}
               className={`${inputClass} ${errors.location ? "border-rose-400" : ""}`}
-              {...register("location", {
-                required: "Please enter your location.",
-              })}
+              {...register("location", { required: "Enter your location." })}
             />
             {errors.location && (
-              <p id="location-error" role="alert" className={errorClass}>
+              <p role="alert" className={errorClass}>
                 {errors.location.message}
               </p>
             )}
@@ -169,11 +186,9 @@ export default function RegisterPage() {
             type="email"
             autoComplete="email"
             placeholder="you@example.com"
-            aria-invalid={Boolean(errors.email)}
-            aria-describedby={errors.email ? "email-error" : undefined}
             className={`${inputClass} ${errors.email ? "border-rose-400" : ""}`}
             {...register("email", {
-              required: "Please enter your email address.",
+              required: "Enter your email address.",
               pattern: {
                 value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
                 message: "Enter a valid email address.",
@@ -181,7 +196,7 @@ export default function RegisterPage() {
             })}
           />
           {errors.email && (
-            <p id="email-error" role="alert" className={errorClass}>
+            <p role="alert" className={errorClass}>
               {errors.email.message}
             </p>
           )}
@@ -200,20 +215,15 @@ export default function RegisterPage() {
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
               placeholder="At least 8 characters"
-              aria-invalid={Boolean(errors.password)}
-              aria-describedby={errors.password ? "password-error" : undefined}
               className={`${inputClass} pr-16 ${errors.password ? "border-rose-400" : ""}`}
               {...register("password", {
-                required: "Please create a password.",
-                minLength: {
-                  value: 8,
-                  message: "Password must be at least 8 characters.",
-                },
+                required: "Create a password.",
+                minLength: { value: 8, message: "Use at least 8 characters." },
               })}
             />
             <button
               type="button"
-              onClick={() => setShowPassword((visible) => !visible)}
+              onClick={() => setShowPassword((value) => !value)}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500 hover:text-slate-900"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
@@ -221,7 +231,7 @@ export default function RegisterPage() {
             </button>
           </div>
           {errors.password && (
-            <p id="password-error" role="alert" className={errorClass}>
+            <p role="alert" className={errorClass}>
               {errors.password.message}
             </p>
           )}
@@ -240,20 +250,16 @@ export default function RegisterPage() {
               type={showConfirmPassword ? "text" : "password"}
               autoComplete="new-password"
               placeholder="Re-enter your password"
-              aria-invalid={Boolean(errors.confirmPassword)}
-              aria-describedby={
-                errors.confirmPassword ? "confirm-password-error" : undefined
-              }
               className={`${inputClass} pr-16 ${errors.confirmPassword ? "border-rose-400" : ""}`}
               {...register("confirmPassword", {
-                required: "Please confirm your password.",
+                required: "Confirm your password.",
                 validate: (value) =>
                   value === password || "Passwords do not match.",
               })}
             />
             <button
               type="button"
-              onClick={() => setShowConfirmPassword((visible) => !visible)}
+              onClick={() => setShowConfirmPassword((value) => !value)}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500 hover:text-slate-900"
               aria-label={
                 showConfirmPassword
@@ -265,17 +271,27 @@ export default function RegisterPage() {
             </button>
           </div>
           {errors.confirmPassword && (
-            <p id="confirm-password-error" role="alert" className={errorClass}>
+            <p role="alert" className={errorClass}>
               {errors.confirmPassword.message}
             </p>
           )}
         </div>
 
+        {serverError && (
+          <p
+            role="alert"
+            className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700"
+          >
+            {serverError}
+          </p>
+        )}
+
         <button
           type="submit"
-          className="h-12 w-full rounded-xl bg-slate-900 text-sm font-semibold text-white transition hover:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-slate-900/10"
+          disabled={isSubmitting}
+          className="h-12 w-full rounded-xl bg-slate-900 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Create account
+          {isSubmitting ? "Creating account…" : "Create account"}
         </button>
       </form>
 
@@ -283,7 +299,7 @@ export default function RegisterPage() {
         Already have an account?{" "}
         <Link
           href="/login"
-          className="font-semibold text-slate-800 underline decoration-slate-300 underline-offset-4 transition hover:decoration-slate-800"
+          className="font-semibold text-slate-800 underline decoration-slate-300 underline-offset-4 hover:decoration-slate-800"
         >
           Sign in
         </Link>
