@@ -28,7 +28,7 @@ type Section = { title: TextPair; fields: Field[] };
 type ViewError = "network" | "not_found" | null;
 
 const translatedValues: Record<string, TextPair> = {
-  valid: { en: "Valid/Active", ar: "ساري" },
+  valid: { en: "Valid/Active", ar: "ساري / فعال" },
   active: { en: "Valid", ar: "ساري" },
   expired: { en: "Expired", ar: "منتهي" },
   cancelled: { en: "Cancelled", ar: "ملغي" },
@@ -56,14 +56,14 @@ export default function PermitVerificationView({
   permit: Permit | null;
   error: ViewError;
 }) {
-  const { locale, dir, isArabic } = useLanguage();
+  const { locale, isArabic } = useLanguage();
 
   if (error || !permit) {
     const notFound = error === "not_found" || (!error && !permit);
     return (
       <main
         lang={locale}
-        dir={dir}
+        dir="ltr"
         className="min-h-screen bg-[#f5f6f6] p-4 text-base text-right text-[#173b32] sm:p-6"
       >
         <div className="mx-auto max-w-3xl">
@@ -94,20 +94,20 @@ export default function PermitVerificationView({
       title: { en: "Permit data", ar: "بيانات التصريح" },
       fields: [
         {
-          label: { en: "Permit number", ar: "رقم التصريح" },
-          value: permit.permitNumber,
-        },
-        {
           label: { en: "Type of permit", ar: "نوع التصريح" },
           value: permit.permitType,
         },
         {
-          label: { en: "Declaration start date", ar: "تاريخ بداية التصريح" },
-          value: permit.startDate,
+          label: { en: "Permit number", ar: "رقم التصريح" },
+          value: permit.permitNumber,
         },
         {
           label: { en: "Declaration expiry date", ar: "تاريخ انتهاء التصريح" },
           value: permit.endDate,
+        },
+        {
+          label: { en: "Declaration start date", ar: "تاريخ بداية التصريح" },
+          value: permit.startDate,
         },
       ],
     },
@@ -115,35 +115,35 @@ export default function PermitVerificationView({
       title: { en: "Employee data", ar: "بيانات العامل" },
       fields: [
         {
-          label: { en: "Name of the worker", ar: "اسم العامل" },
-          value: permit.workerName,
-        },
-        {
           label: { en: "ID/Residence number", ar: "رقم الهوية / الإقامة" },
           value: permit.iqamaNumber,
         },
         {
+          label: { en: "Name of the worker", ar: "اسم العامل" },
+          value: permit.workerName,
+        },
+        { label: { en: "Profession", ar: "المهنة" }, value: permit.profession },
+        {
           label: { en: "Nationality", ar: "الجنسية" },
           value: permit.nationality,
         },
-        { label: { en: "Profession", ar: "المهنة" }, value: permit.profession },
-        { label: { en: "Sex", ar: "الجنس" }, value: permit.gender },
         {
           label: { en: "Date of birth", ar: "تاريخ الميلاد" },
           value: permit.birthDate,
         },
+        { label: { en: "Sex", ar: "الجنس" }, value: permit.gender },
       ],
     },
     {
       title: { en: "Facility data", ar: "بيانات المنشأة" },
       fields: [
         {
-          label: { en: "Establishment number", ar: "رقم المنشأة" },
-          value: permit.companyNumber,
-        },
-        {
           label: { en: "Name of establishment", ar: "اسم المنشأة" },
           value: permit.companyName,
+        },
+        {
+          label: { en: "Establishment number", ar: "رقم المنشأة" },
+          value: permit.companyNumber,
         },
       ],
     },
@@ -160,7 +160,7 @@ export default function PermitVerificationView({
   return (
     <main
       lang={locale}
-      dir={dir}
+      dir="ltr"
       className="min-h-screen bg-[#f5f6f6] px-3 py-4 text-base text-right text-[#173b32] sm:px-5 sm:py-6"
     >
       <div className="mx-auto w-full max-w-[1040px]">
@@ -192,7 +192,7 @@ export default function PermitVerificationView({
               <h1 className="border-b border-[#cbd2d8] px-3 py-3 text-center text-base font-semibold text-slate-950">
                 <T
                   en="Checking the employee's permit"
-                  ar="التحقق من تصريح العامل"
+                  ar="التحقق من تصريح أجير"
                 />
               </h1>
 
@@ -246,7 +246,7 @@ export default function PermitVerificationView({
         <div className="hidden md:block">
           <div className="overflow-hidden border border-[#cbd2d8] bg-white text-[#173b32]">
             <header
-              dir={dir}
+              dir="ltr"
               className="grid grid-cols-1 border-b border-[#cbd2d8] md:grid-cols-[22%_48%_30%]"
             >
               <div className="order-3 flex min-h-[128px] items-center justify-center gap-4 px-3">
@@ -269,7 +269,7 @@ export default function PermitVerificationView({
                   className="h-auto w-[76px] object-contain"
                 />
               </div>
-              <h1 className="order-2 flex min-h-[128px] items-center justify-center border-r border-[#cbd2d8] px-3 py-3 text-center text-base font-semibold text-slate-950">
+              <h1 className="order-2 flex min-h-[128px] items-center justify-center border-r border-[#cbd2d8] px-3 py-3 text-center text-3xl font-semibold text-slate-950">
                 <T
                   en="Checking the employee's permit"
                   ar="التحقق من تصريح العامل"
@@ -294,7 +294,7 @@ export default function PermitVerificationView({
               <div className="space-y-5">
                 {sections.map((section) => (
                   <section key={section.title.en}>
-                    <h2 className="border border-[#cbd2d8] bg-[#e9eeee] px-3 py-2.5 text-center text-base font-semibold text-[#173b32]">
+                    <h2 className="border text-xl border-[#cbd2d8] bg-[#e9eeee] px-3 py-2.5 text-center text-base font-semibold text-[#173b32]">
                       <T en={section.title.en} ar={section.title.ar} />
                     </h2>
                     <dl className="grid grid-cols-2">
@@ -303,10 +303,10 @@ export default function PermitVerificationView({
                           key={field.label.en}
                           className="grid grid-cols-2 border-x border-b border-[#cbd2d8]"
                         >
-                          <dt className="flex items-center justify-center bg-[#e9eeee] px-3 py-2.5 text-center text-base text-[#173b32]">
+                          <dt className="order-2 flex items-center justify-center bg-[#e9eeee] px-3 py-2.5 text-center text-base text-lg text-[#173b32]">
                             <T en={field.label.en} ar={field.label.ar} />
                           </dt>
-                          <dd className="flex min-w-0 items-center justify-center break-words bg-[#fcfcfc] px-3 py-2.5 text-center text-base font-medium text-[#173b32]">
+                          <dd className="order-1 flex min-w-0 items-center justify-center break-words bg-[#fcfcfc] px-3 py-2.5 text-center text-base text-lg font-medium text-[#173b32]">
                             <Value value={field.value} locale={locale} />
                           </dd>
                         </div>

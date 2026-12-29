@@ -103,12 +103,23 @@ export default function LoginPage() {
         </div>
 
         <div>
-          <label
-            htmlFor="password"
-            className="mb-2 block text-sm font-medium text-slate-700"
-          >
-            Password
-          </label>
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <label
+              htmlFor="password"
+              className="text-sm font-medium text-slate-700"
+            >
+              Password
+            </label>
+
+            <Link
+              href="/forgot-password"
+              className="group inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
+            >
+              Forgot password?
+              <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+
           <div className="relative">
             <input
               id="password"
@@ -117,8 +128,11 @@ export default function LoginPage() {
               placeholder="Enter your password"
               aria-invalid={Boolean(errors.password)}
               className={`${inputClass} pr-16 ${errors.password ? "border-rose-400" : ""}`}
-              {...register("password", { required: "Enter your password." })}
+              {...register("password", {
+                required: "Enter your password.",
+              })}
             />
+
             <button
               type="button"
               onClick={() => setShowPassword((value) => !value)}
@@ -128,6 +142,7 @@ export default function LoginPage() {
               {showPassword ? "Hide" : "Show"}
             </button>
           </div>
+
           {errors.password && (
             <p role="alert" className="mt-2 text-xs text-rose-600">
               {errors.password.message}

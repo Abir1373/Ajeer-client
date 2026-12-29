@@ -8,9 +8,9 @@ export const metadata: Metadata = {
   title: "Ajir | Check Ajir Permit",
   description: "Ajir | Check Ajir Permit",
   icons: {
-    icon: "/6.png",
-    shortcut: "/6.png",
-    apple: "/6.png",
+    icon: "/5.png",
+    shortcut: "/5.png",
+    apple: "/5.png",
   },
 };
 

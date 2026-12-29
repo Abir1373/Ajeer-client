@@ -149,14 +149,14 @@ const Footer = () => {
           className="order-1 text-right sm:order-5 sm:text-center lg:text-right"
         >
           <h2 className="mb-3 text-[15px] font-semibold sm:mb-4 sm:text-base">
-            <T en="Employee" ar="الموظف" />
+            <T en="Employee" ar="أجير" />
           </h2>
           <nav className="space-y-2 text-[14px] sm:space-y-2.5 sm:text-[15px]">
             <a
               href="/about-hired-worker"
               className="block hover:text-emerald-700"
             >
-              <T en="About a hired worker" ar="حول العامل المستأجر" />
+              <T en="About a hired worker" ar="عن أجير" />
             </a>
             <a href="/ajir-services" className="block hover:text-emerald-700">
               <T en="Ajir Services" ar="خدمات أجير" />

@@ -1,9 +1,28 @@
 import type { ReactNode } from "react";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { auth } from "@/app/lib/auth";
 import Sidebar from "../component/Sidebar";
 import Navbar from "../shared/Navbar";
 import Footer from "../shared/Footer";
 
-export default function DashboardLayout({ children }: { children: ReactNode }) {
+export const instant = false;
+
+export default async function DashboardLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  // Read the Better Auth session from the incoming request cookies.
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  // The server redirects before displaying protected dashboard content.
+  if (!session) {
+    redirect("/login");
+  }
+
   return (
     <div dir="ltr" className="flex min-h-screen bg-white text-slate-900">
       <Sidebar />
