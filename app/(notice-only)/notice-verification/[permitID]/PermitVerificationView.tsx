@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { T, type Locale, useLanguage } from "@/app/providers/LanguageProvider";
-
+import GoogleText from "@/app/shared/GoogleText";
 export type Permit = {
   _id?: string;
   permitID?: string;
@@ -27,26 +27,11 @@ type Field = { label: TextPair; value?: string };
 type Section = { title: TextPair; fields: Field[] };
 type ViewError = "network" | "not_found" | null;
 
-const translatedValues: Record<string, TextPair> = {
-  valid: { en: "Valid/Active", ar: "ساري / فعال" },
-  active: { en: "Valid", ar: "ساري" },
-  expired: { en: "Expired", ar: "منتهي" },
-  cancelled: { en: "Cancelled", ar: "ملغي" },
-  canceled: { en: "Cancelled", ar: "ملغي" },
-  male: { en: "Male", ar: "ذكر" },
-  female: { en: "Female", ar: "أنثى" },
-};
-
 function Value({ value, locale }: { value?: string; locale: Locale }) {
   const text = value?.trim();
   if (!text) return <>—</>;
 
-  const translated = translatedValues[text.toLowerCase()];
-  return translated ? (
-    <T en={translated.en} ar={translated.ar} />
-  ) : (
-    <span key={locale}>{text}</span>
-  );
+  return <GoogleText text={text} target={locale} fallback={text} />;
 }
 
 export default function PermitVerificationView({

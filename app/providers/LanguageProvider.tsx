@@ -1,4 +1,5 @@
 "use client";
+import GoogleText from "@/app/shared/GoogleText";
 
 import {
   createContext,
@@ -24,8 +25,8 @@ type LanguageContextValue = {
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocale] = useState<Locale>("en");
-  const [isGoogleTranslated, setIsGoogleTranslated] = useState(false);
+  const [locale, setLocale] = useState<Locale>("ar");
+  const [isGoogleTranslated, setIsGoogleTranslated] = useState(true);
   const dir: Direction = locale === "ar" ? "rtl" : "ltr";
 
   useEffect(() => {
@@ -69,7 +70,6 @@ export function useLanguage() {
 
   return context;
 }
-
 export function T({
   en,
   ar,
@@ -79,6 +79,18 @@ export function T({
   ar: string;
   className?: string;
 }) {
-  const { locale } = useLanguage();
-  return <span className={className}>{locale === "ar" ? ar : en}</span>;
+  const { locale, isGoogleTranslated } = useLanguage();
+
+  if (!isGoogleTranslated) {
+    return <span className={className}>{locale === "ar" ? ar : en}</span>;
+  }
+
+  return (
+    <GoogleText
+      text={en}
+      target={locale}
+      fallback={locale === "ar" ? ar : en}
+      className={className}
+    />
+  );
 }

@@ -13,6 +13,7 @@
     "@heroui/react": "^3.2.9",
     "@heroui/styles": "^3.2.9",
     "@tailwindcss/postcss": "^4.3.5",
+    "@vitalets/google-translate-api": "^9.2.1",
     "better-auth": "^1.7.32",
     "daisyui": "^5.8.3",
     "lucide-react": "^1.96.0",
