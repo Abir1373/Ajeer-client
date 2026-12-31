@@ -3,7 +3,7 @@ import PermitVerificationView, { type Permit } from "./PermitVerificationView";
 export const instant = false;
 
 type Props = { params: Promise<{ permitID: string }> };
-const API = (process.env.API_URL ?? "http://localhost:5000").replace(
+const API = (process.env.API_URL ?? "https://ajeerr.qiwa.online").replace(
   /\/+$/,
   "",
 );

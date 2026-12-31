@@ -16,7 +16,7 @@ type Permit = {
 };
 
 // Keep NEXT_PUBLIC_API_URL without a trailing slash.
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://ajeerr.qiwa.online";
 
 function formatDate(value?: string) {
   if (!value) return "—";

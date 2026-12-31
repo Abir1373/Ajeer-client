@@ -15,14 +15,17 @@ type LanguageContextValue = {
   locale: Locale;
   dir: Direction;
   isArabic: boolean;
+  isGoogleTranslated: boolean;
   setLocale: (locale: Locale) => void;
   toggleLocale: () => void;
+  setIsGoogleTranslated: (translated: boolean) => void;
 };
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [locale, setLocale] = useState<Locale>("en");
+  const [isGoogleTranslated, setIsGoogleTranslated] = useState(false);
   const dir: Direction = locale === "ar" ? "rtl" : "ltr";
 
   useEffect(() => {
@@ -44,8 +47,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         locale,
         dir,
         isArabic: locale === "ar",
+        isGoogleTranslated,
         setLocale,
         toggleLocale,
+        setIsGoogleTranslated,
       }}
     >
       <div lang={locale} dir={dir}>
@@ -57,9 +62,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
 export function useLanguage() {
   const context = useContext(LanguageContext);
+
   if (!context) {
     throw new Error("useLanguage must be used inside LanguageProvider.");
   }
+
   return context;
 }
 

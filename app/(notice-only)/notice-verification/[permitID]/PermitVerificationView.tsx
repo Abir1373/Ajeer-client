@@ -216,7 +216,7 @@ export default function PermitVerificationView({
               <div className="text-right">
                 {sections.map((section) => (
                   <section key={section.title.en}>
-                    <h2 className="border border-[#cbd2d8] bg-[#e9eeee] px-3 text-right text-base font-semibold text-[#173b32]">
+                    <h2 className="border border-[#cbd2d8] bg-[#e9eeee] px-3 py-3 text-right text-base font-semibold text-[#173b32]">
                       <T en={section.title.en} ar={section.title.ar} />
                     </h2>
 
@@ -294,7 +294,7 @@ export default function PermitVerificationView({
               <div className="space-y-5">
                 {sections.map((section) => (
                   <section key={section.title.en}>
-                    <h2 className="border text-xl border-[#cbd2d8] bg-[#e9eeee] px-3 py-2.5 text-center text-base font-semibold text-[#173b32]">
+                    <h2 className="border text-xl border-[#cbd2d8] bg-[#e9eeee] px-3 py-3 text-center text-base font-semibold text-[#173b32]">
                       <T en={section.title.en} ar={section.title.ar} />
                     </h2>
                     <dl className="grid grid-cols-2">

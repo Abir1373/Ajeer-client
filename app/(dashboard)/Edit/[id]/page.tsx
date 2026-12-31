@@ -36,7 +36,7 @@ type EditableField =
   | "companyName";
 
 const API_URL = (
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
+  process.env.NEXT_PUBLIC_API_URL ?? "https://ajeerr.qiwa.online"
 ).replace(/\/+$/, "");
 
 const fields: { name: EditableField; label: string; type?: string }[] = [

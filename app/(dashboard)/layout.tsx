@@ -25,7 +25,7 @@ export default async function DashboardLayout({
 
   return (
     <div dir="ltr" className="flex min-h-screen bg-white text-slate-900">
-      <Sidebar />
+      {session && <Sidebar />}
 
       <div className="min-w-0 flex-1 bg-white p-2 sm:p-3">
         <div className="flex min-h-[calc(100vh-1rem)] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white sm:min-h-[calc(100vh-1.5rem)]">
